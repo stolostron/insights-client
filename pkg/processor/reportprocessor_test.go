@@ -366,3 +366,25 @@ func Test_getPolicyReportResults_extraData(t *testing.T) {
 	assert.Contains(t, results[0].Properties["extra_data"], "result", "Expected the result key to be preserved in extra_data")
 	assert.Contains(t, results[1].Properties["extra_data"], "mcps", "Expected the mcps key to be preserved in extra_data")
 }
+
+// Test_getPolicyReportResults_extraData_nil verifies that a missing or
+// explicitly null extra_data in the CCX report is still serialized as a
+// JSON object ({}), never as null, so the ACM console can always parse it.
+func Test_getPolicyReportResults_extraData_nil(t *testing.T) {
+	clusterInfo := types.ManagedClusterInfo{Namespace: "testCluster", ClusterID: "972ea7cf-7428-438f-ade8-12ac4794ede0"}
+
+	for name, extraDataJSON := range map[string]string{
+		"omitted extra_data":       "{}",
+		"explicit null extra_data": `{"extra_data": null}`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			var report types.ReportData
+			err := json.Unmarshal([]byte(extraDataJSON), &report)
+			assert.NoError(t, err, "Expected test input to unmarshal")
+
+			results := getPolicyReportResults([]types.ReportData{report}, clusterInfo)
+			assert.Equal(t, 1, len(results), "Expected one PolicyReport result")
+			assert.Equal(t, "{}", results[0].Properties["extra_data"], "Expected nil extra_data to be serialized as an empty JSON object")
+		})
+	}
+}
