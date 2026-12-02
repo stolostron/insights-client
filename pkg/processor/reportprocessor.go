@@ -62,9 +62,15 @@ func getPolicyReportResults(
 ) []v1beta1.PolicyReportResult {
 	var clusterViolations []v1beta1.PolicyReportResult
 	for _, report := range reports {
-		// Convert details data to string
-		jsonStr, _ := json.Marshal(report.ExtraData)
-		extraData := string(jsonStr)
+		// Convert details data to string. A missing or null extra_data must
+		// still be serialized as a JSON object ({}), not null, so that the
+		// ACM console can always parse it as an object.
+		extraData := map[string]interface{}{}
+		if report.ExtraData != nil {
+			extraData = report.ExtraData
+		}
+		jsonStr, _ := json.Marshal(extraData)
+		extraDataStr := string(jsonStr)
 		clusterViolations = append(clusterViolations, v1beta1.PolicyReportResult{
 			Policy:      report.RuleID,
 			Description: report.Description,
@@ -77,7 +83,7 @@ func getPolicyReportResults(
 				"created_at": report.Impacted,
 				"total_risk": strconv.Itoa(report.TotalRisk),
 				// "component":  report.Component,
-				"extra_data": extraData,
+				"extra_data": extraDataStr,
 				"resolution": report.Resolution,
 				"reason":     report.Reason,
 			},
