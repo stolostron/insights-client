@@ -7,7 +7,7 @@ require (
 	github.com/google/uuid v1.6.0
 	github.com/gorilla/mux v1.8.1
 	github.com/kennygrant/sanitize v1.2.4
-	github.com/openshift/api v0.0.0-20261126211652-889c1f5c276a
+	github.com/openshift/api v0.0.0-20261207105703-485a6b53d986
 	github.com/openshift/controller-runtime-common v0.0.0-20261008111711-8ec0dc844066
 	github.com/stretchr/testify v1.12.1
 	k8s.io/api v0.37.3
